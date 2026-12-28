@@ -1,3 +1,2 @@
 # What the app needs to run. Only these go into the image. Pinned, so every build is the same.
 fastapi==0.165.2
-uvicorn==0.55.0
