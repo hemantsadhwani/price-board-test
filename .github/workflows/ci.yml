@@ -1,0 +1,28 @@
+# Question 1: is this change safe to merge?
+# Runs on every pull request. It keeps nothing: the image it builds is thrown away.
+name: ci
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: pytest -q
+
+  image:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --build-arg GIT_SHA=${{ github.sha }} -t price-board:try .
+      - run: bash check_image.sh price-board:try

@@ -1,0 +1,36 @@
+# Question 2: where is the package for this commit?
+# Runs when a change reaches main. It builds the image ONCE, tries it, and keeps it in the registry.
+# Users see nothing yet.
+name: publish
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write # may store an image in this account's registry
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the image, once
+        run: docker build --build-arg GIT_SHA=${{ github.sha }} -t "$IMAGE:${{ github.sha }}" .
+
+      - name: Start it and ask one question
+        run: bash check_image.sh "$IMAGE:${{ github.sha }}"
+
+      - name: Store it in the registry
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          docker push "$IMAGE:${{ github.sha }}"
+
+      - name: Write down its fingerprint
+        run: |
+          docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:${{ github.sha }}" >> "$GITHUB_STEP_SUMMARY"

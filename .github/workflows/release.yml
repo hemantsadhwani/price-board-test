@@ -1,0 +1,46 @@
+# Question 3: which package do users get?
+# You start it by hand and name a commit. It waits for an approval. Then it puts the label "live" on
+# the image that commit already has. Nothing is built. To go back, run it with the older commit.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: 'The full commit id to release'
+        required: true
+
+permissions:
+  packages: write
+
+concurrency:
+  group: release # one release at a time
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+  SHA: ${{ inputs.sha }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: live # waits here until the required reviewer approves
+    steps:
+      - name: Log in to the registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      - name: Fetch the image of that commit (stops here if there is none)
+        run: docker pull "$IMAGE:$SHA"
+
+      - name: Move the label "live" to it
+        run: |
+          docker tag "$IMAGE:$SHA" "$IMAGE:live"
+          docker push "$IMAGE:live"
+
+      - name: Prove that both labels name the same image
+        run: |
+          fingerprint() { docker buildx imagetools inspect "$IMAGE:$1" --format '{{.Manifest.Digest}}'; }
+          BUILT=$(fingerprint "$SHA")
+          LIVE=$(fingerprint live)
+          echo "built $BUILT" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "live  $LIVE" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$BUILT" = "$LIVE"
