@@ -21,4 +21,4 @@ USER 10001
 
 EXPOSE 8080
 # 0.0.0.0 means "answer calls from outside too". 127.0.0.1 would answer only inside the container.
-CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8080"]
+CMD ["uvicorn", "app:app", "--host", "127.0.0.1", "--port", "8080"]
