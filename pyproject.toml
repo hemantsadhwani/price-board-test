@@ -1,0 +1,10 @@
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+# E/W style, F real mistakes (unused names, undefined names), I import order.
+select = ["E", "W", "F", "I"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

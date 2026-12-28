@@ -1,0 +1,4 @@
+# The Dockerfile names each file it copies. This list also keeps the rest away from the build.
+*
+!app.py
+!requirements.txt
