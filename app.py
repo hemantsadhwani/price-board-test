@@ -8,7 +8,7 @@ import os
 from fastapi import FastAPI, HTTPException
 
 # Rupees for one kilogram.
-PRICES = {"rice": 62, "dal": 140, "sugar": 45, "tea": 380}
+PRICES = {"rice": 65, "dal": 140, "sugar": 45, "tea": 380}
 
 app = FastAPI(title="Price board")
 

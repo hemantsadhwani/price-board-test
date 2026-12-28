@@ -12,8 +12,8 @@ def test_health_says_ok_and_names_the_commit(monkeypatch):
     assert client.get("/health").json() == {"status": "ok", "commit": "abc1234"}
 
 
-def test_rice_costs_62_rupees():
-    assert client.get("/price/rice").json() == {"item": "rice", "rupees_per_kg": 62}
+def test_rice_costs_65_rupees():
+    assert client.get("/price/rice").json() == {"item": "rice", "rupees_per_kg": 65}
 
 
 def test_an_unknown_item_is_a_404_that_lists_the_items():
