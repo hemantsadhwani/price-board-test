@@ -1,7 +1,8 @@
 # The recipe for the image: the app with its exact Python and libraries, in one package.
 
 # Start from a small Linux that already has Python 3.12.
-FROM public.ecr.aws/docker/library/python:3.12-slim
+# It comes from Docker Hub: GitHub's own runners have no download limit there.
+FROM python:3.12-slim
 
 WORKDIR /srv
 
